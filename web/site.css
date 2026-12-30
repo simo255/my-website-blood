@@ -1,0 +1,164 @@
+/* Blood port additions: bilingual DOM switching, theme icons, copy state, course disclosure. */
+html[lang="fr"] .lang-en,
+html:not([lang="fr"]) .lang-fr {
+  display: none !important;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+/* The bilingual value spans are inline text, not the uppercase label span. */
+.snapshot-row > :last-child > .lang-en,
+.snapshot-row > :last-child > .lang-fr {
+  display: inline;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: inherit;
+  margin-bottom: 0;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-icon-moon {
+  display: block;
+}
+
+.copy-email .copied-label {
+  display: none;
+}
+
+.copy-email.copied .email-label {
+  display: none;
+}
+
+.copy-email.copied .copied-label {
+  display: inline;
+}
+
+.courses-panel {
+  display: none;
+}
+
+:root[data-courses="open"] .courses-panel {
+  display: block;
+}
+
+:root[data-courses="open"] .course-label-view {
+  display: none;
+}
+
+.course-label-hide {
+  display: none;
+}
+
+:root[data-courses="open"] .course-label-hide {
+  display: inline;
+}
+
+:root[data-courses="open"] .chevron {
+  transform: rotate(180deg);
+}
+
+/* --------------------------------------------------------------------------
+   Motion design: short load + interaction feedback only.
+   No continuous loops, no ambient glow, no scroll-driven effects.
+   -------------------------------------------------------------------------- */
+
+html {
+  scroll-behavior: auto !important;
+}
+
+main {
+  animation: page-enter 340ms var(--ease-out-soft) both;
+}
+
+body[data-page="home"] main {
+  animation: none;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.btn {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
+    transform 160ms var(--ease-out-soft);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.theme-toggle svg {
+  transition: transform 240ms var(--ease-out-soft);
+}
+
+.theme-toggle:active svg {
+  transform: rotate(45deg) scale(0.9);
+}
+
+.project-card,
+.exp-card,
+.edu-card {
+  transition: transform 200ms var(--ease-out-soft), border-color 180ms ease,
+    background-color 180ms ease, box-shadow 200ms ease;
+}
+
+.project-card:hover,
+.exp-card:hover {
+  box-shadow: 0 14px 30px -26px rgba(0, 0, 0, 0.45);
+}
+
+.all-link,
+.back-home,
+.back-link,
+.note-row {
+  transition: color 160ms ease, transform 180ms var(--ease-out-soft);
+}
+
+.all-link:hover,
+.back-home:hover,
+.back-link:hover,
+.note-row:hover {
+  transform: translateX(2px);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 180ms ease both;
+}
+
+/* The opening transform briefly overflows the native dialog; never show its scrollbar. */
+.detail-dialog {
+  overflow: hidden !important;
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

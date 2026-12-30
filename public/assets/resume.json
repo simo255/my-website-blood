@@ -1,0 +1,180 @@
+{
+  "profile": {
+    "name": "Mohamed Waridi Bennouna",
+    "displayName": "Mohamed Bennouna",
+    "role": "M.Eng. Candidate · B.Eng. in Software Engineering",
+    "focus": "Technology Project Management · Agile Delivery · AI Agents",
+    "location": "Montréal, Québec, Canada",
+    "tagline": "M.Eng. candidate in Technology Project Management at Polytechnique Montréal with Scrum Master internship experience at Desjardins and a software engineering background across ECCC, KRAFTON, and Ludia.",
+    "about": [
+      "M.Eng. candidate in Technology Project Management with Scrum Master internship experience at Desjardins and a software engineering background across ECCC, KRAFTON, and Ludia.",
+      "Combines technical expertise with Agile facilitation, cross-team coordination, workflow automation, and continuous improvement."
+    ],
+    "languages": [
+      "French (bilingual / working proficiency)",
+      "English (professional)",
+      "Arabic (native)"
+    ],
+    "interests": [
+      "Quantitative finance",
+      "Autonomous AI agents",
+      "Enterprise Agile frameworks (SAFe)"
+    ],
+    "contact": {
+      "email": "00bmed255@gmail.com",
+      "phone": "+1 514-660-6470",
+      "phoneHref": "tel:+15146606470",
+      "github": "https://github.com/simo255",
+      "linkedin": "https://www.linkedin.com/in/mohamedwb/"
+    }
+  },
+  "experience": [
+    {
+      "employer": "Desjardins",
+      "role": "Scrum Master",
+      "badge": "Internship · CCOE · FinOps",
+      "location": "Montréal, Québec, Canada · Hybrid",
+      "start": "Sep 2026",
+      "end": "Dec 2026",
+      "logo": "assets/images/desjardins.png",
+      "bullets": [
+        "Independently facilitated Scrum ceremonies for CloudOps and FinOps teams for nearly two months, coordinating cross-team dependencies and tracking impediments.",
+        "Built an automated request consolidation tool (Power Automate, Office Scripts, Excel), at the testing stage, to replace a legacy manual workflow across projects and generate tracking metrics; presented it to leadership and stakeholders.",
+        "Analyzed FinOps Jira Service Desk requests (Excel, Power Query, GitHub Copilot), identified recurring categories, incomplete submissions and a substantial share of self-serviceable requests; proposed intake form and service-offer updates and documented workflows in Confluence.",
+        "Designed and led GitHub Copilot standardization workshops on prompting, shared guidelines and human verification of AI outputs.",
+        "Coordinated new-member access requests and updated onboarding documentation."
+      ]
+    },
+    {
+      "employer": "Environment and Climate Change Canada (ECCC)",
+      "role": "Software Developer",
+      "location": "Montréal, Québec, Canada · Hybrid",
+      "start": "Jun 2024",
+      "end": "Aug 2026",
+      "href": "https://www.canada.ca/en/environment-climate-change.html",
+      "logo": "assets/images/GoC.png",
+      "bullets": [
+        "Developed enterprise solutions with C#, Next.js, Azure Functions, Dynamics 365, Dataverse, and Power Platform.",
+        "Automated regulatory workflows using Power Automate, model-driven Power Apps, and custom JavaScript components.",
+        "Resolved defects across distributed services and Azure SQL; collaborated with business analysts in an Agile setting."
+      ]
+    },
+    {
+      "employer": "Studio KRAFTON Montréal",
+      "role": "Gameplay Programmer — C++",
+      "badge": "Internship · AAA",
+      "location": "Montréal, Québec, Canada · Hybrid",
+      "start": "May 2023",
+      "end": "Aug 2023",
+      "logo": "assets/images/Krafton.png",
+      "bullets": [
+        "Implemented C++ gameplay mechanics and an Octree-based spatial detection system to improve computational performance.",
+        "Collaborated in a cross-functional Agile team (Jira, Confluence) and authored technical onboarding documentation."
+      ]
+    },
+    {
+      "employer": "Ludia",
+      "role": "Gameplay Programmer — C++",
+      "badge": "Internship · Mobile",
+      "location": "Montréal, Québec, Canada · Hybrid",
+      "start": "May 2022",
+      "end": "Aug 2022",
+      "href": "https://play.google.com/store/apps/details?id=com.ludia.jurassicworld",
+      "logo": "assets/images/ludia.png",
+      "bullets": [
+        "Developed and optimized gameplay and UI features using C++, JSON, and VBA; documented solutions for cross-discipline collaboration."
+      ]
+    },
+    {
+      "employer": "AG-CONNECT-SOLUTIONS",
+      "role": "Team Lead & Assemblies Co-host",
+      "location": "Montréal, Québec, Canada",
+      "start": "Nov 2021",
+      "end": "Jun 2024",
+      "bullets": [
+        "Led co-hosts, managed scheduling, and co-hosted 200+ virtual and in-person general assemblies (100+ attendees).",
+        "Facilitated decision-making, handled live resolutions, and onboarded and trained new team members."
+      ]
+    }
+  ],
+  "featuredProjects": [
+    {
+      "title": "AgentRelay",
+      "year": "2026",
+      "href": "https://github.com/simo255/AgentRelay",
+      "tags": ["Python", "FastAPI", "MCP", "OAuth"],
+      "blurb": "Self-hosted open-source AI agent router enabling cross-platform task delegation over MCP with a live tracking dashboard."
+    },
+    {
+      "title": "multiBot",
+      "year": "2026",
+      "href": "https://github.com/simo255/multiBot",
+      "tags": ["Shell", "AI Agents", "Cursor CLI", "Automation"],
+      "blurb": "Grok Bot factory to spawn CLI-delegated teammates (Cursor or grok-build) via CreateAgent. 73 stars and 17 forks on GitHub."
+    },
+    {
+      "title": "Algorithmic Trading & Autonomous Quantitative Platform",
+      "year": "Ongoing",
+      "tags": ["Python", "FastAPI", "Angular", "Hyperliquid"],
+      "blurb": "24/7 trading platform with dynamic risk controls and an AI-agent framework for strategy discovery and out-of-sample validation."
+    },
+    {
+      "title": "WhenFly",
+      "year": "Ongoing",
+      "href": "https://github.com/simo255/whenfly",
+      "tags": ["Next.js", "NestJS", "PostgreSQL", "Redis"],
+      "blurb": "Travel planning and price monitoring platform combining flight and hotel searches, price verification, trip monitoring, and automated testing."
+    },
+    {
+      "title": "Autonomous Agent Pipeline News-to-Instagram",
+      "year": "Ongoing",
+      "tags": ["Python", "AI Agents", "Automation"],
+      "blurb": "Autonomous multi-agent pipelines to gather, synthesize and publish news on social media without manual intervention."
+    },
+    {
+      "title": "onn-volume-bridge",
+      "year": "2026",
+      "href": "https://github.com/simo255/onn-volume-bridge",
+      "tags": ["Java", "Android", "UPnP", "TV Protocols"],
+      "blurb": "Independent onn remote volume workaround with pluggable local TV protocols: Samsung baseline and experimental Roku TV, Sony BRAVIA, and UPnP adapters."
+    }
+  ],
+  "education": [
+    {
+      "school": "Polytechnique Montréal",
+      "degree": "Master's in Industrial Engineering (Technology Project Management)",
+      "location": "Montréal, Québec, Canada",
+      "dates": "Aug 2025 — Present",
+      "current": true,
+      "logo": "assets/images/polymtl.png",
+      "summary": "Focus: Project governance, systems engineering, planning & scheduling, risk, financing & budgeting, and team leadership."
+    },
+    {
+      "school": "Polytechnique Montréal",
+      "degree": "Bachelor of Engineering (Software Engineering)",
+      "location": "Montréal, Québec, Canada",
+      "dates": "2020 — 2024",
+      "current": false,
+      "logo": "assets/images/polymtl.png",
+      "summary": "Software development, object-oriented programming, software architecture, and engineering practices."
+    }
+  ],
+  "skillGroups": [
+    {
+      "label": "Methods & Agile",
+      "items": ["Agile", "Scrum", "FinOps", "Jira", "Confluence", "Azure DevOps", "Project Governance", "Facilitation", "Impediment Removal"]
+    },
+    {
+      "label": "Languages & Web",
+      "items": ["Python", "C#", "C++", "TypeScript", "JavaScript", "SQL", "Java", "HTML/CSS", "Node.js", "Angular", "React", "Next.js"]
+    },
+    {
+      "label": "Cloud, DevOps & Tools",
+      "items": ["Azure", "Power Platform", "Dynamics 365", "Dataverse", "Git", "GitHub Actions", "GitLab", "Docker", "Unreal Engine 5"]
+    },
+    {
+      "label": "Automation & Analytics",
+      "items": ["Power Automate", "Office Scripts", "Excel", "Power Query", "GitHub Copilot"]
+    }
+  ]
+}

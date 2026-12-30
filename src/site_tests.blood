@@ -1,0 +1,71 @@
+namespace site
+
+test "front matter parses title, ISO date, empty coverImage, and inline tags" {
+    let input = "---\ntitle: Is AI Making Us Lazy?\ndate: 2025-07-06\ncoverImage: \ntags: [AI, Society, Technology, Critical Thinking]\n---\n\n# Is AI Making Us Lazy?\n\nBody text."
+    let fm = parse_front_matter(input, "ai-is-making-us-lazy")
+    assert fm.title == "Is AI Making Us Lazy?"
+    assert fm.date == "2025-07-06"
+    assert fm.tags.len() == 4u64
+    assert fm.tags[3u64] == "Critical Thinking"
+    assert fm.body.starts_with("# Is AI Making Us Lazy?")
+}
+
+test "front matter handles quotes, block lists, CRLF, and missing blocks" {
+    let quoted = "---\r\ntitle: \"Credit Cards: A Dream?\"\r\ndate: '2025-07-06'\r\ntags:\r\n  - Finance\r\n  - \"Credit Cards\"\r\n  - 'Canada'\r\n---\r\nBody."
+    let fm = parse_front_matter(quoted, "cc")
+    assert fm.title == "Credit Cards: A Dream?"
+    assert fm.date == "2025-07-06"
+    assert fm.tags.len() == 3u64
+    assert fm.tags[1u64] == "Credit Cards"
+    assert fm.body == "Body."
+
+    let plain = parse_front_matter("# Plain\n\nNo front matter.", "cc")
+    assert plain.title == "cc"
+    assert plain.date == ""
+    assert plain.tags.len() == 0u64
+    assert plain.body == "# Plain\n\nNo front matter."
+}
+
+test "leading duplicate title heading is stripped and the body is trimmed" {
+    let body = "# Is AI Making Us Lazy?\n\nFirst paragraph.\n\n## Section"
+    let stripped = strip_leading_title(body, "Is AI Making Us Lazy?")
+    assert stripped == "First paragraph.\n\n## Section"
+    assert strip_leading_title("## Keep this", "Keep this") == "## Keep this"
+}
+
+test "blog dates format like the Angular en-CA and fr-CA output" {
+    assert normalize_blog_date("2025-07-06") == "2025-07-06"
+    assert normalize_blog_date("2025-07-06T12:00:00Z") == "2025-07-06"
+    assert normalize_blog_date("") == ""
+    assert format_date_en("2025-07-06") == "Jul 2025"
+    assert format_date_fr("2025-07-06") == "juill. 2025"
+    assert format_date_en("") == ""
+}
+
+test "excerpt removes markdown, collapses whitespace, and truncates at 140 UTF-16 units" {
+    let body = "First paragraph with **bold** and [a link](https://example.com). Second paragraph is long enough to force a clean truncation at the last space before the limit so the output ends with an ellipsis character rather than cutting a word in half."
+    let excerpt = build_excerpt(body, 140u64)
+    assert excerpt.starts_with("First paragraph with bold and a link.")
+    assert !excerpt.contains("*")
+    assert !excerpt.contains("[")
+    assert excerpt.ends_with("…")
+    let short = build_excerpt("A short note.", 140u64)
+    assert short == "A short note."
+}
+
+test "localized HTML spans and attribute escaping are safe" {
+    let span = loc_html(loc("A & B", "C < D"))
+    assert span.contains("A &amp; B")
+    assert span.contains("C &lt; D")
+    assert span.contains("lang=\"en\"")
+    assert span.contains("lang=\"fr\"")
+    assert esc_attr("\"quoted\" & <tag>") == "&quot;quoted&quot; &amp; &lt;tag&gt;"
+}
+
+test "blog slugs are the three allowlisted posts" {
+    let slugs = blog_slugs()
+    assert slugs.len() == 3u64
+    assert slugs[0u64] == "ai-is-making-us-lazy"
+    assert slugs[1u64] == "cc"
+    assert slugs[2u64] == "investing-beginner"
+}

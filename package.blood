@@ -1,0 +1,12 @@
+/// Static portfolio generator ported from the Angular site to Blood.
+Package {
+    name: "my-website-blood"
+    version: "1.0.0"
+    src: "."
+    entry: "site.main"
+    caps: [.Fs, .Env, .Stdio]
+    deps: [
+        Dep { name: "html", source: .Blood, caps: [] }
+        Dep { name: "md", source: .Blood, caps: [] }
+    ]
+}

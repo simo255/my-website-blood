@@ -1,0 +1,332 @@
+namespace site
+
+fn education_cards(mut out: std.bytes.Bytes, id_prefix: str) {
+    out.push_str("      <div class=\"edu-stack\">\n")
+    let edus = education()
+    for idx in 0..edus.len() {
+        let ed = edus[idx]
+        out.push_str("        <article class=\"edu-card\">\n")
+        out.push_str("          <div class=\"edu-card-header\">\n")
+        out.push_str("            <div class=\"edu-brand\">\n")
+        out.push_str("              <span class=\"edu-logo-box\"><img src=\"${esc_attr(ed.logo)}\" alt=\"${esc_attr(ed.school)}\" class=\"edu-logo\" width=\"30\" height=\"30\" loading=\"lazy\" decoding=\"async\"></span>\n")
+        out.push_str("              <div class=\"edu-titles\">\n")
+        out.push_str("                <h3 class=\"edu-school\">${esc(ed.school)}</h3>\n")
+        out.push_str("                <p class=\"edu-degree\">${loc_html(ed.degree)}</p>\n")
+        out.push_str("              </div>\n")
+        out.push_str("            </div>\n")
+        let pill_class = if ed.current { "date-pill date-pill-active" } else { "date-pill" }
+        out.push_str("            <span class=\"${pill_class}\">${loc_html(ed.dates)}</span>\n")
+        out.push_str("          </div>\n")
+        out.push_str("          <p class=\"edu-summary\">${loc_html(ed.summary)}</p>\n")
+        if ed.courses_en.len() > 0 {
+            let panel_id = "${id_prefix}-courses-${idx}"
+            let count = ed.courses_en.len()
+            out.push_str("          <div class=\"courses-block\">\n")
+            out.push_str("            <button type=\"button\" class=\"courses-toggle\" data-course-toggle aria-expanded=\"false\" aria-controls=\"${panel_id}\">\n")
+            out.push_str("              <span class=\"course-label-view\"><span class=\"lang-en\" lang=\"en\">View selected coursework (${count})</span><span class=\"lang-fr\" lang=\"fr\">Voir les cours suivis (${count})</span></span>\n")
+            out.push_str("              <span class=\"course-label-hide\"><span class=\"lang-en\" lang=\"en\">Hide coursework</span><span class=\"lang-fr\" lang=\"fr\">Masquer les cours</span></span>\n")
+            out.push_str("              ${ICON_CHEVRON}\n")
+            out.push_str("            </button>\n")
+            out.push_str("            <div id=\"${panel_id}\" class=\"courses-panel\">\n")
+            out.push_str("              <div class=\"courses-grid lang-en\" lang=\"en\">\n")
+            for course in ed.courses_en {
+                out.push_str("                <div class=\"course-item\"><span class=\"course-dot\" aria-hidden=\"true\"></span><span>${esc(course)}</span></div>\n")
+            }
+            out.push_str("              </div>\n")
+            out.push_str("              <div class=\"courses-grid lang-fr\" lang=\"fr\">\n")
+            for course in ed.courses_fr {
+                out.push_str("                <div class=\"course-item\"><span class=\"course-dot\" aria-hidden=\"true\"></span><span>${esc(course)}</span></div>\n")
+            }
+            out.push_str("              </div>\n")
+            out.push_str("            </div>\n")
+            out.push_str("          </div>\n")
+        }
+        out.push_str("        </article>\n")
+    }
+    out.push_str("      </div>\n")
+}
+
+fn render_experience_dialogs(mut out: std.bytes.Bytes) {
+    let jobs = experience()
+    for job in jobs {
+        out.push_str("  <dialog id=\"org-${esc_attr(job.id)}\" class=\"detail-dialog\" aria-labelledby=\"org-title-${esc_attr(job.id)}\">\n")
+        out.push_str("    <div class=\"modal-panel\">\n")
+        out.push_str("      <div class=\"modal-header\">\n")
+        out.push_str("        <div class=\"modal-title-group\">\n")
+        if !job.logo.is_empty() {
+            out.push_str("          <span class=\"modal-logo-box\"><img src=\"${esc_attr(job.logo)}\" alt=\"${esc_attr(job.employer.en)}\" class=\"modal-logo\" width=\"31\" height=\"31\" decoding=\"async\"></span>\n")
+        }
+        out.push_str("          <div>\n")
+        out.push_str("            <p class=\"modal-dates\">${loc_html(job.start)} — ${loc_html(job.end)} · ${loc_html(job.location)}</p>\n")
+        out.push_str("            <h2 class=\"modal-role\" id=\"org-title-${esc_attr(job.id)}\">${loc_html(job.role)}</h2>\n")
+        out.push_str("            <p class=\"modal-employer\">${loc_html(job.employer)}</p>\n")
+        out.push_str("          </div>\n")
+        out.push_str("        </div>\n")
+        out.push_str("        <button type=\"button\" class=\"modal-close\" data-dialog-close aria-label=\"Close\" data-label-en=\"Close\" data-label-fr=\"Fermer\">✕</button>\n")
+        out.push_str("      </div>\n")
+        out.push_str("      <div class=\"modal-body\">\n")
+        if job.bullets_en.len() > 0 {
+            out.push_str("        <ul class=\"modal-bullets lang-en\" lang=\"en\">\n")
+            for item in job.bullets_en {
+                out.push_str("          <li><span class=\"bullet-dot\" aria-hidden=\"true\"></span><span>${esc(item)}</span></li>\n")
+            }
+            out.push_str("        </ul>\n")
+            out.push_str("        <ul class=\"modal-bullets lang-fr\" lang=\"fr\">\n")
+            for item in job.bullets_fr {
+                out.push_str("          <li><span class=\"bullet-dot\" aria-hidden=\"true\"></span><span>${esc(item)}</span></li>\n")
+            }
+            out.push_str("        </ul>\n")
+        }
+        out.push_str("      </div>\n")
+        out.push_str("      <div class=\"modal-footer\">\n")
+        if !job.href.is_empty() {
+            out.push_str("        <a href=\"${esc_attr(job.href)}\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"btn btn-ghost btn-sm\">${bi("Visit organization", "Voir l’organisation")} ↗</a>\n")
+        }
+        out.push_str("        <button type=\"button\" class=\"btn btn-primary btn-sm\" data-dialog-close>${bi("Close", "Fermer")}</button>\n")
+        out.push_str("      </div>\n")
+        out.push_str("    </div>\n")
+        out.push_str("  </dialog>\n")
+    }
+}
+
+fn render_education_dialog(mut out: std.bytes.Bytes) {
+    out.push_str("  <dialog id=\"org-education\" class=\"detail-dialog\" aria-labelledby=\"org-title-education\">\n")
+    out.push_str("    <div class=\"modal-panel\">\n")
+    out.push_str("      <div class=\"modal-header\">\n")
+    out.push_str("        <h2 class=\"modal-role\" id=\"org-title-education\">Polytechnique Montréal</h2>\n")
+    out.push_str("        <button type=\"button\" class=\"modal-close\" data-dialog-close aria-label=\"Close\" data-label-en=\"Close\" data-label-fr=\"Fermer\">×</button>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"modal-body\">\n")
+    education_cards(mut out, "dialog-edu")
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </dialog>\n")
+}
+
+fn render_project_dialogs(mut out: std.bytes.Bytes) {
+    let ps = projects()
+    for idx in 0..ps.len() {
+        let p = ps[idx]
+        out.push_str("  <dialog id=\"project-${idx}\" class=\"detail-dialog\" aria-labelledby=\"project-modal-title-${idx}\">\n")
+        out.push_str("    <div class=\"modal-panel\">\n")
+        out.push_str("      <div class=\"modal-header\">\n")
+        out.push_str("        <div class=\"modal-title-group\">\n")
+        out.push_str("          <div>\n")
+        out.push_str("            <p class=\"modal-dates\">${loc_html(p.category)} · ${loc_html(p.year)}")
+        if p.stars > 0 {
+            out.push_str(" · ${p.stars}★")
+        }
+        if p.forks > 0 {
+            out.push_str(" · ${p.forks} forks")
+        }
+        out.push_str("</p>\n")
+        out.push_str("            <h2 class=\"modal-role\" id=\"project-modal-title-${idx}\">${loc_html(p.title)}</h2>\n")
+        out.push_str("            <p class=\"modal-employer\">${esc(std.text.join(p.tags, " · "))}</p>\n")
+        out.push_str("          </div>\n")
+        out.push_str("        </div>\n")
+        out.push_str("        <button type=\"button\" class=\"modal-close\" data-dialog-close aria-label=\"Close\" data-label-en=\"Close\" data-label-fr=\"Fermer\">✕</button>\n")
+        out.push_str("      </div>\n")
+        out.push_str("      <div class=\"modal-body\">\n")
+        out.push_str("        <p class=\"project-modal-blurb\">${loc_html(p.blurb)}</p>\n")
+        out.push_str("        <ul class=\"modal-bullets lang-en\" lang=\"en\">\n")
+        for item in p.points_en {
+            out.push_str("          <li><span class=\"bullet-dot\" aria-hidden=\"true\"></span><span>${esc(item)}</span></li>\n")
+        }
+        out.push_str("        </ul>\n")
+        out.push_str("        <ul class=\"modal-bullets lang-fr\" lang=\"fr\">\n")
+        for item in p.points_fr {
+            out.push_str("          <li><span class=\"bullet-dot\" aria-hidden=\"true\"></span><span>${esc(item)}</span></li>\n")
+        }
+        out.push_str("        </ul>\n")
+        out.push_str("      </div>\n")
+        out.push_str("      <div class=\"modal-footer\">\n")
+        out.push_str("        <button type=\"button\" class=\"btn btn-ghost btn-sm\" data-dialog-close>${bi("Close", "Fermer")}</button>\n")
+        if !p.href.is_empty() {
+            out.push_str("        <a href=\"${esc_attr(p.href)}\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"btn btn-primary btn-sm\">${bi("Open on GitHub", "Ouvrir sur GitHub")} ↗</a>\n")
+        }
+        out.push_str("      </div>\n")
+        out.push_str("    </div>\n")
+        out.push_str("  </dialog>\n")
+    }
+}
+
+pub fn render_home(mut out: std.bytes.Bytes, posts: Vec<Blog>) {
+    let meta = page_meta("Tech Project Management & Software Engineering", "Gestion de projets technologiques et génie logiciel")
+    page_start(mut out, "", "home", meta)
+    out.push_str("<main id=\"main\">\n")
+    out.push_str("  <!-- HERO -->\n")
+    out.push_str("  <section id=\"top\" class=\"container hero-section\">\n")
+    out.push_str("    <div class=\"hero-copy\">\n")
+    out.push_str("      <p class=\"rise hero-pill\"><span class=\"status-dot\" aria-hidden=\"true\"></span><span>${bi("Montréal, Canada", "Montréal, Canada")}</span></p>\n")
+    out.push_str("      <h1 class=\"rise rise-2 hero-headline\" lang=\"en\" data-lang-heading>${bi("From software engineering to technology project management.", "Du génie logiciel à la gestion de projets technologiques.")}</h1>\n")
+    out.push_str("      <p class=\"rise rise-3 hero-subtitle\">${bi("I’m pursuing a master’s at Polytechnique Montréal. My experience includes software development at ECCC and a Scrum Master internship at Desjardins.", "Je poursuis une maîtrise à Polytechnique Montréal. Mon parcours comprend un poste en développement logiciel à ECCC et un stage de Scrum Master chez Desjardins.")}</p>\n")
+    out.push_str("      <div class=\"rise rise-4 hero-actions\">\n")
+    out.push_str("        <a class=\"btn btn-primary\" id=\"cv-link\" href=\"assets/resume-en.pdf\" data-en-href=\"assets/resume-en.pdf\" data-fr-href=\"assets/resume-fr.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" download>${ICON_DOWNLOAD}${bi("Download CV", "Télécharger le CV")}</a>\n")
+    out.push_str("        <a class=\"btn btn-ghost\" href=\"mailto:${SITE_EMAIL}\">${bi("Email me", "M’écrire")}</a>\n")
+    out.push_str("        <a class=\"btn btn-ghost\" href=\"${SITE_LINKEDIN}\" target=\"_blank\" rel=\"noopener noreferrer\">${ICON_LINKEDIN}LinkedIn</a>\n")
+    out.push_str("        <a class=\"btn btn-ghost\" href=\"${SITE_GITHUB}\" target=\"_blank\" rel=\"noopener noreferrer\">${ICON_GITHUB}GitHub</a>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("    <aside class=\"rise rise-4 snapshot-card\">\n")
+    out.push_str("      <button type=\"button\" class=\"snapshot-row\" aria-haspopup=\"dialog\" data-dialog-open=\"org-education\"><img src=\"assets/images/polymtl.png\" alt=\"\" width=\"40\" height=\"40\" decoding=\"async\"><span><span>${bi("In progress", "En cours")}</span>${bi("M.Eng. at Polytechnique Montréal", "Maîtrise à Polytechnique Montréal")}</span></button>\n")
+    out.push_str("      <button type=\"button\" class=\"snapshot-row\" aria-haspopup=\"dialog\" data-dialog-open=\"org-desjardins\"><img src=\"assets/images/desjardins.png\" alt=\"\" width=\"40\" height=\"40\" decoding=\"async\"><span><span>${bi("Latest internship", "Dernier stage")}</span>${bi("Scrum Master · Desjardins", "Scrum Master · Desjardins")}</span></button>\n")
+    out.push_str("      <a class=\"snapshot-row\" href=\"https://github.com/simo255/multiBot\" target=\"_blank\" rel=\"noopener noreferrer\"><span class=\"snapshot-icon\" aria-hidden=\"true\">${ICON_GITHUB}</span><div><span>${bi("Open source", "Open source")}</span>multiBot · 73 ${bi("stars", "étoiles")} ↗</div></a>\n")
+    out.push_str("    </aside>\n")
+    out.push_str("    <div class=\"orgs-strip\">\n")
+    out.push_str("      <span class=\"orgs-label\">${bi("Organizations", "Organisations")}</span>\n")
+    out.push_str("      <div class=\"orgs-logos\">\n")
+    for org in organizations() {
+        out.push_str("        <button type=\"button\" class=\"org-item\" aria-haspopup=\"dialog\" data-dialog-open=\"org-${esc_attr(org.target)}\"><span class=\"org-logo-frame\"><img src=\"${esc_attr(org.logo)}\" alt=\"\" class=\"org-logo\" width=\"26\" height=\"20\" decoding=\"async\"></span><span class=\"org-name\">${esc(org.name)}</span></button>\n")
+    }
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </section>\n")
+
+    out.push_str("  <!-- EXPERIENCE -->\n")
+    out.push_str("  <section id=\"experience\" class=\"experience-band reveal\">\n")
+    out.push_str("    <div class=\"container\">\n")
+    out.push_str("      <div class=\"band-header\">\n")
+    out.push_str("        <div class=\"band-lead\">\n")
+    out.push_str("          <p class=\"band-eyebrow\">${bi("Finance · Public sector · Games · Operations", "Finance · Secteur public · Jeux vidéo · Opérations")}</p>\n")
+    out.push_str("          <h2 class=\"band-title\">${bi("Professional experience", "Expérience professionnelle")}</h2>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <span class=\"band-location\">${bi("Montréal, Québec", "Montréal, Québec")}</span>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"experience-grid\">\n")
+    for job in experience() {
+        let card_class = if job.id == "desjardins" { "exp-card featured" } else { "exp-card" }
+        out.push_str("        <article class=\"${card_class}\">\n")
+        out.push_str("          <div class=\"exp-top\">\n")
+        out.push_str("            <div class=\"exp-meta-row\">\n")
+        let badge_class = if job.current { "exp-badge exp-badge-current" } else { "exp-badge" }
+        out.push_str("              <span class=\"${badge_class}\">${loc_html(job.badge)}</span>\n")
+        out.push_str("              <span class=\"exp-dates\">${loc_html(job.start)} — ${loc_html(job.end)}</span>\n")
+        out.push_str("            </div>\n")
+        out.push_str("            <div class=\"exp-title-row\">\n")
+        out.push_str("              <div class=\"exp-titles\">\n")
+        out.push_str("                <h3 class=\"exp-role\">${loc_html(job.role)}</h3>\n")
+        out.push_str("                <p class=\"exp-employer\">${loc_html(job.employer)}</p>\n")
+        out.push_str("              </div>\n")
+        if !job.logo.is_empty() {
+            out.push_str("              <span class=\"exp-logo-box\"><img src=\"${esc_attr(job.logo)}\" alt=\"${esc_attr(job.employer.en)}\" class=\"exp-logo\" width=\"40\" height=\"28\" loading=\"lazy\" decoding=\"async\"></span>\n")
+        }
+        out.push_str("            </div>\n")
+        out.push_str("            <p class=\"exp-summary\">${loc_html(job.summary)}</p>\n")
+        out.push_str("          </div>\n")
+        out.push_str("          <div class=\"exp-footer\">\n")
+        out.push_str("            <span class=\"exp-foot-meta\">${loc_html(job.meta)}</span>\n")
+        out.push_str("            <button type=\"button\" class=\"exp-detail-btn\" data-dialog-open=\"org-${esc_attr(job.id)}\">${bi("View details", "Voir le détail")} →</button>\n")
+        out.push_str("          </div>\n")
+        out.push_str("        </article>\n")
+    }
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </section>\n")
+
+    out.push_str("  <!-- ABOUT & EDUCATION -->\n")
+    out.push_str("  <section id=\"about\" class=\"container about-section reveal\">\n")
+    out.push_str("    <div class=\"about-grid\">\n")
+    out.push_str("      <div class=\"about-lead\">\n")
+    out.push_str("        <p class=\"section-eyebrow\">${bi("Background", "Parcours")}</p>\n")
+    out.push_str("        <h2 class=\"section-title\">${bi("From games to cloud teams", "Du jeu vidéo aux équipes cloud")}</h2>\n")
+    out.push_str("        <p class=\"about-body\">${bi("I started in gameplay programming at Ludia and KRAFTON, then built tools for Environment and Climate Change Canada. At Desjardins, I worked with CloudOps and FinOps as a Scrum Master intern. I also develop my own projects, including tools that help AI agents work together.", "J’ai commencé par programmer des jeux chez Ludia et KRAFTON avant de développer des outils pour Environnement et Changement climatique Canada. Chez Desjardins, j’ai accompagné les équipes CloudOps et FinOps lors de mon stage de Scrum Master. Je développe aussi mes propres projets, notamment des outils pour faire collaborer des agents IA.")}</p>\n")
+    out.push_str("        <div class=\"about-meta\">\n")
+    out.push_str("          <div class=\"meta-line\"><span class=\"meta-key\">${bi("Languages", "Langues")}</span><span class=\"meta-val\">${bi("French (bilingual) · English (professional) · Arabic (native)", "Français (bilingue) · Anglais (professionnel) · Arabe (natif)")}</span></div>\n")
+    out.push_str("          <div class=\"meta-line\"><span class=\"meta-key\">${bi("Interests", "Intérêts")}</span><span class=\"meta-val\">${bi("Quantitative finance · Autonomous AI agents · SAFe", "Finance quantitative · Agents IA autonomes · SAFe")}</span></div>\n")
+    out.push_str("        </div>\n")
+    out.push_str("      </div>\n")
+    education_cards(mut out, "about-edu")
+    out.push_str("    </div>\n")
+    out.push_str("  </section>\n")
+
+    out.push_str("  <!-- PROJECTS -->\n")
+    out.push_str("  <section id=\"projects\" class=\"container projects-section reveal\">\n")
+    out.push_str("    <div class=\"section-header-row\">\n")
+    out.push_str("      <div>\n")
+    out.push_str("        <p class=\"section-eyebrow\">${bi("Personal Projects", "Projets personnels")}</p>\n")
+    out.push_str("        <h2 class=\"section-title\">${bi("Open source & side builds", "Open source & projets personnels")}</h2>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <p class=\"section-subtitle\">${bi("AI agent orchestration, automation, full-stack apps & developer tools.", "Orchestration d’agents IA, automatisation, applications full-stack et outils de développement.")}</p>\n")
+    out.push_str("    </div>\n")
+    out.push_str("    <div class=\"projects-grid\">\n")
+    let ps = projects()
+    for idx in 0..ps.len() {
+        let p = ps[idx]
+        out.push_str("      <article class=\"project-card\">\n")
+        out.push_str("        <div class=\"project-body\">\n")
+        out.push_str("          <div class=\"project-meta\">\n")
+        out.push_str("            <span class=\"project-cat\">${loc_html(p.category)}</span>\n")
+        out.push_str("            <div class=\"project-meta-right\">\n")
+        if p.stars > 0 {
+            out.push_str("              <span class=\"project-metric\">${p.stars}★")
+            if p.forks > 0 {
+                out.push_str(" · ${p.forks} forks")
+            }
+            out.push_str("</span>\n")
+        }
+        out.push_str("              <span class=\"project-year\">${loc_html(p.year)}</span>\n")
+        out.push_str("            </div>\n")
+        out.push_str("          </div>\n")
+        out.push_str("          <div class=\"project-title-row\">\n")
+        out.push_str("            <div class=\"project-title-group\">\n")
+        if !p.image.is_empty() {
+            out.push_str("              <span class=\"project-icon-box\"><img src=\"${esc_attr(p.image)}\" alt=\"${esc_attr(p.title.en)}\" class=\"project-icon\" loading=\"lazy\"></span>\n")
+        }
+        out.push_str("              <h3 class=\"project-title\">${loc_html(p.title)}</h3>\n")
+        out.push_str("            </div>\n")
+        if !p.href.is_empty() {
+            let label_en = "View repository: ${p.title.en}"
+            let label_fr = "Voir le dépôt : ${p.title.fr}"
+            out.push_str("            <a href=\"${esc_attr(p.href)}\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"project-link\" aria-label=\"${esc_attr(label_en)}\" data-label-en=\"${esc_attr(label_en)}\" data-label-fr=\"${esc_attr(label_fr)}\">↗</a>\n")
+        }
+        out.push_str("          </div>\n")
+        out.push_str("          <p class=\"project-blurb\">${loc_html(p.blurb)}</p>\n")
+        out.push_str("        </div>\n")
+        out.push_str("        <div class=\"project-footer\">\n")
+        out.push_str("          <div class=\"project-tags\">${esc(std.text.join(p.tags, " · "))}</div>\n")
+        if p.points_en.len() > 0 {
+            out.push_str("          <button type=\"button\" class=\"project-detail-btn\" aria-haspopup=\"dialog\" data-dialog-open=\"project-${idx}\">${bi("Details", "Détails")} →</button>\n")
+        }
+        out.push_str("        </div>\n")
+        out.push_str("      </article>\n")
+    }
+    out.push_str("    </div>\n")
+    out.push_str("  </section>\n")
+
+    out.push_str("  <!-- WRITING & CORE STACK -->\n")
+    out.push_str("  <section id=\"writing\" class=\"writing-stack-band reveal\">\n")
+    out.push_str("    <div class=\"container writing-stack-grid\">\n")
+    out.push_str("      <div class=\"writing-col\">\n")
+    out.push_str("        <div class=\"col-header\">\n")
+    out.push_str("          <div>\n")
+    out.push_str("            <p class=\"section-eyebrow\">${bi("Writing", "Écrits")}</p>\n")
+    out.push_str("            <h2 class=\"col-title\">${bi("Notes", "Notes")}</h2>\n")
+    out.push_str("          </div>\n")
+    out.push_str("          <a href=\"blogs/\" class=\"all-link\">${bi("All writing", "Tous les articles")} →</a>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <ul class=\"notes-list\">\n")
+    for post in posts {
+        out.push_str("          <li><a href=\"blogs/${esc_attr(post.slug)}/\" class=\"note-row\"><div class=\"note-main\"><h3 class=\"note-title\" lang=\"en\">${esc(post.title)}</h3><p class=\"note-excerpt\" lang=\"en\">${esc(post.excerpt)}</p></div><span class=\"note-date\"><span class=\"lang-en\" lang=\"en\">${format_date_en(post.date)}</span><span class=\"lang-fr\" lang=\"fr\">${format_date_fr(post.date)}</span></span></a></li>\n")
+    }
+    out.push_str("        </ul>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"stack-col\">\n")
+    out.push_str("        <div>\n")
+    out.push_str("          <p class=\"section-eyebrow\">${bi("Tools & Technologies", "Outils et technologies")}</p>\n")
+    out.push_str("          <h2 class=\"col-title\">${bi("Core stack", "Compétences techniques")}</h2>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <div class=\"stack-grid\">\n")
+    for group in skill_groups() {
+        out.push_str("          <div class=\"stack-card\"><p class=\"stack-label\">${loc_html(group.label)}</p><p class=\"stack-items\">${esc(std.text.join(group.items, ", "))}</p></div>\n")
+    }
+    out.push_str("        </div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </section>\n")
+    out.push_str("</main>\n")
+
+    render_experience_dialogs(mut out)
+    render_education_dialog(mut out)
+    render_project_dialogs(mut out)
+    page_end(mut out, "")
+}

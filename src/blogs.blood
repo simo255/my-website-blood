@@ -1,0 +1,347 @@
+namespace site
+
+pub struct FrontMatter {
+    pub title: str
+    pub date: str
+    pub tags: Vec<str>
+    pub body: str
+}
+
+fn unquote(value: str) -> str {
+    let t = value.trim()
+    if t.len() >= 2 && t.starts_with("\"") && t.ends_with("\"") {
+        let inner = t[1u64..t.len() - 1u64].clone()
+        return inner.replace("\\\"", "\"").replace("\\\\", "\\")
+    }
+    if t.len() >= 2 && t.starts_with("'") && t.ends_with("'") {
+        let inner = t[1u64..t.len() - 1u64].clone()
+        return inner.replace("''", "'")
+    }
+    t.clone()
+}
+
+fn parse_tags(raw: str) -> Vec<str> {
+    let tags: Vec<str> = []
+    let t = raw.trim()
+    if t.is_empty() { return move tags }
+    let inner = if t.starts_with("[") && t.ends_with("]") {
+        t[1u64..t.len() - 1u64].trim()
+    } else {
+        t
+    }
+    if inner.is_empty() { return move tags }
+    for part in inner.split(",") {
+        let item = unquote(part)
+        if !item.is_empty() { tags.push(item) }
+    }
+    move tags
+}
+
+pub fn normalize_blog_date(value: str) -> str {
+    let t = value.trim()
+    if t.len() >= 10u64 && t.byte(4u64) == '-' && t.byte(7u64) == '-' {
+        return t[0u64..10u64].clone()
+    }
+    ""
+}
+
+pub fn parse_front_matter(markdown: str, slug: str) -> FrontMatter {
+    let title = slug.clone()
+    let date = ""
+    let tags: Vec<str> = []
+    let lines = markdown.lines()
+    if lines.len() == 0u64 || lines[0u64].trim() != "---" {
+        return FrontMatter { title, date, tags, body: markdown.trim().clone() }
+    }
+    let close: u64 = 0u64
+    let i: u64 = 1u64
+    while i < lines.len() {
+        let t = lines[i].trim()
+        if t == "---" || t == "..." {
+            close = i
+            break
+        }
+        i += 1u64
+    }
+    if close == 0u64 {
+        return FrontMatter { title, date, tags, body: markdown.trim().clone() }
+    }
+    let in_tags = false
+    let j: u64 = 1u64
+    while j < close {
+        let raw_line = lines[j]
+        let trimmed = raw_line.trim()
+        if trimmed.is_empty() || trimmed.starts_with("#") {
+            j += 1u64
+            continue
+        }
+        if trimmed.starts_with("- ") && in_tags {
+            let item = unquote(trimmed[2u64..trimmed.len()])
+            if !item.is_empty() { tags.push(item) }
+            j += 1u64
+            continue
+        }
+        in_tags = false
+        let colon: u64 = 0u64
+        let found = false
+        let k: u64 = 0u64
+        while k < raw_line.len() {
+            if raw_line.byte(k) == ':' {
+                colon = k
+                found = true
+                break
+            }
+            k += 1u64
+        }
+        if found {
+            let key = raw_line[0u64..colon].trim()
+            let value = raw_line[colon + 1u64..raw_line.len()].trim()
+            if key == "title" {
+                let v = unquote(value)
+                if !v.is_empty() { title = v }
+            } else if key == "date" {
+                date = normalize_blog_date(unquote(value))
+            } else if key == "tags" {
+                if value.is_empty() {
+                    in_tags = true
+                } else {
+                    tags = parse_tags(value)
+                }
+            }
+        }
+        j += 1u64
+    }
+    let body_lines: Vec<str> = []
+    let b: u64 = close + 1u64
+    while b < lines.len() {
+        body_lines.push(lines[b].clone())
+        b += 1u64
+    }
+    let body = std.text.join(body_lines, "\n").trim().clone()
+    FrontMatter { title, date, tags, body }
+}
+
+pub fn strip_leading_title(body: str, title: str) -> str {
+    let lines = body.lines()
+    let out: Vec<str> = []
+    let skipping = true
+    for line in lines {
+        if skipping {
+            let t = line.trim()
+            if t.is_empty() { continue }
+            if t.starts_with("# ") && t[2u64..t.len()].trim() == title {
+                skipping = false
+                continue
+            }
+            skipping = false
+        }
+        out.push(line.clone())
+    }
+    std.text.join(out, "\n").trim().clone()
+}
+
+pub fn build_excerpt(markdown_body: str, max_units: u64) -> str {
+    let raw = std.bytes.Bytes.new()
+    for line in markdown_body.lines() {
+        let t = line.trim()
+        if t.is_empty() || t.starts_with("#") || t.starts_with("---") { continue }
+        if !raw.is_empty() { raw.push_byte(' ') }
+        raw.push_str(t)
+    }
+    let s = std.text.from_utf8_lossy(raw.view_of())
+    let clean = std.bytes.Bytes.with_capacity(s.len())
+    let last_space = true
+    let i: u64 = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == '*' || b == '_' || b == '`' {
+            i += 1u64
+            continue
+        }
+        if b == '[' {
+            let close: Option<u64> = .None
+            let j = i + 1u64
+            while j < s.len() {
+                if s.byte(j) == ']' {
+                    close = .Some(j)
+                    break
+                }
+                j += 1u64
+            }
+            if close is .Some(close_at) && close_at + 1u64 < s.len() && s.byte(close_at + 1u64) == '(' {
+                let end: Option<u64> = .None
+                let k = close_at + 2u64
+                while k < s.len() {
+                    if s.byte(k) == ')' {
+                        end = .Some(k)
+                        break
+                    }
+                    k += 1u64
+                }
+                if end is .Some(end_at) {
+                    let p = i + 1u64
+                    while p < close_at {
+                        clean.push_byte(s.byte(p))
+                        p += 1u64
+                    }
+                    last_space = false
+                    i = end_at + 1u64
+                    continue
+                }
+            }
+        }
+        if b == ' ' || b == '\t' || b == '\n' || b == '\r' {
+            if !last_space {
+                clean.push_byte(' ')
+                last_space = true
+            }
+            i += 1u64
+            continue
+        }
+        clean.push_byte(b)
+        last_space = false
+        i += 1u64
+    }
+    let text = std.text.from_utf8_lossy(clean.view_of()).trim().clone()
+    let prefix = ""
+    let units: u64 = 0u64
+    let truncated = for c: u32 in text.chars() {
+        let width: u64 = if c > 65535u32 { 2u64 } else { 1u64 }
+        if units + width > max_units {
+            break true
+        }
+        std.text.push_scalar(mut prefix, c)
+        units += width
+    } else { false }
+    if !truncated { return prefix }
+    let last: u64 = 0u64
+    let has_space = false
+    let p: u64 = 0u64
+    while p < prefix.len() {
+        if prefix.byte(p) == ' ' {
+            last = p
+            has_space = true
+        }
+        p += 1u64
+    }
+    let cut = if has_space && last > 40u64 { last } else { prefix.len() }
+    let end = cut
+    let trimming = true
+    while end > 0u64 && trimming {
+        let b = prefix.byte(end - 1u64)
+        if b == ' ' || b == ',' || b == ':' || b == ';' || b == '-' {
+            end -= 1u64
+        } else {
+            break
+        }
+    }
+    "${prefix[0u64..end]}…"
+}
+
+pub fn format_date_en(iso: str) -> str {
+    let d = normalize_blog_date(iso)
+    if d.is_empty() { return iso.clone() }
+    let year = d[0u64..4u64]
+    let month = std.num.parse_u64(d[5u64..7u64]) ?? 1u64
+    let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    let idx = if month >= 1u64 && month <= 12u64 { month - 1u64 } else { 0u64 }
+    "${names[idx]} $year"
+}
+
+pub fn format_date_fr(iso: str) -> str {
+    let d = normalize_blog_date(iso)
+    if d.is_empty() { return iso.clone() }
+    let year = d[0u64..4u64]
+    let month = std.num.parse_u64(d[5u64..7u64]) ?? 1u64
+    let names = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."]
+    let idx = if month >= 1u64 && month <= 12u64 { month - 1u64 } else { 0u64 }
+    "${names[idx]} $year"
+}
+
+pub fn load_posts(root: str) -> Vec<Blog> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let posts: Vec<Blog> = []
+    for slug in blog_slugs() {
+        let path = "${root}/public/assets/blogs/${slug}.md"
+        let raw = std.sys.Fs.read_text(path)?
+        let fm = parse_front_matter(raw, slug)
+        let content = strip_leading_title(fm.body, fm.title)
+        let opts = md.Options.gfm()
+        opts.heading_ids = false
+        let rendered = md.to_html_with(content, opts)
+        let tags_label = std.text.join(fm.tags, " · ")
+        let excerpt = build_excerpt(content, 140u64)
+        posts.push(Blog {
+            title: fm.title,
+            slug: slug.clone(),
+            date: fm.date,
+            tags: fm.tags,
+            tags_label: tags_label,
+            excerpt: excerpt,
+            content: content,
+            content_html: rendered,
+        })
+    }
+    posts.sort_by { a, b =>
+        if a.date == b.date { a.slug.cmp(b.slug) } else { b.date.cmp(a.date) }
+    }
+    move posts
+}
+
+pub fn render_blogs_index(mut out: std.bytes.Bytes, posts: Vec<Blog>) {
+    let meta = page_meta("Writing", "Notes")
+    page_start(mut out, "../", "blogs", meta)
+    out.push_str("<main id=\"main\" class=\"blogs-page\">\n")
+    out.push_str("  <a href=\"../\" class=\"back-home\">← ${bi("Back to home", "Retour à l’accueil")}</a>\n")
+    out.push_str("  <p class=\"eyebrow\">${bi("Writing", "Écrits")}</p>\n")
+    out.push_str("  <h1 class=\"page-title\">${bi("Notes", "Notes")}</h1>\n")
+    out.push_str("  <p class=\"page-description\">${bi("Markets, cards, and whether the tools we use still leave room to think.", "Finances personnelles, technologie et réflexion sur les outils qu’on utilise.")}</p>\n")
+    out.push_str("  <ul class=\"blogs-list\">\n")
+    for post in posts {
+        out.push_str("    <li><a href=\"./${esc_attr(post.slug)}/\" class=\"blog-card\"><p class=\"blog-meta\"><span><span class=\"lang-en\" lang=\"en\">${format_date_en(post.date)}</span><span class=\"lang-fr\" lang=\"fr\">${format_date_fr(post.date)}</span></span>")
+        if !post.tags_label.is_empty() {
+            out.push_str(" · ${esc(post.tags_label)}")
+        }
+        out.push_str("<span class=\"lang-badge lang-fr\" lang=\"fr\">EN</span></p><h2 class=\"blog-title\" lang=\"en\">${esc(post.title)}</h2><p class=\"blog-excerpt\" lang=\"en\">${esc(post.excerpt)}</p></a></li>\n")
+    }
+    out.push_str("  </ul>\n")
+    out.push_str("</main>\n")
+    page_end(mut out, "../")
+}
+
+pub fn render_blog_detail(mut out: std.bytes.Bytes, post: Blog, others: Vec<Blog>) {
+    let meta = page_meta(post.title, post.title)
+    page_start(mut out, "../../", "article", meta)
+    out.push_str("<main id=\"main\" class=\"article-container\">\n")
+    out.push_str("  <a href=\"../../blogs/\" class=\"back-link\">${ICON_BACK}${bi("Back to writing", "Retour aux articles")}</a>\n")
+    out.push_str("  <p class=\"article-meta\"><span class=\"lang-en\" lang=\"en\">${format_date_en(post.date)}</span><span class=\"lang-fr\" lang=\"fr\">${format_date_fr(post.date)}</span>")
+    if !post.tags_label.is_empty() {
+        out.push_str(" · ${esc(post.tags_label)}")
+    }
+    out.push_str("</p>\n")
+    out.push_str("  <h1 class=\"article-title\" lang=\"en\">${esc(post.title)}</h1>\n")
+    out.push_str("  <article class=\"article-body\" lang=\"en\"><div class=\"prose-article\">${post.content_html}</div></article>\n")
+    if others.len() > 0u64 {
+        out.push_str("  <aside class=\"more-articles\">\n")
+        out.push_str("    <p class=\"more-heading\">${bi("More notes", "Autres articles")}</p>\n")
+        out.push_str("    <ul class=\"more-links\">\n")
+        for b in others {
+            out.push_str("      <li><a href=\"../${esc_attr(b.slug)}/\" class=\"other-card\"><span class=\"other-title\" lang=\"en\">${esc(b.title)}</span><span class=\"other-date\"><span class=\"lang-en\" lang=\"en\">${format_date_en(b.date)}</span><span class=\"lang-fr\" lang=\"fr\">${format_date_fr(b.date)}</span></span></a></li>\n")
+        }
+        out.push_str("    </ul>\n")
+        out.push_str("  </aside>\n")
+    }
+    out.push_str("</main>\n")
+    page_end(mut out, "../../")
+}
+
+pub fn render_not_found(mut out: std.bytes.Bytes) {
+    let meta = page_meta("Page not found", "Page introuvable")
+    page_start(mut out, "", "404", meta)
+    out.push_str("<main id=\"main\" style=\"max-width: 42rem; margin: 0 auto; padding: 6rem 1.25rem; text-align: center;\">\n")
+    out.push_str("  <p style=\"font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent); margin: 0;\">404</p>\n")
+    out.push_str("  <h1 style=\"font-size: 2.25rem; margin: 0.75rem 0 0; color: var(--color-fg);\">${bi("Page not found", "Page introuvable")}</h1>\n")
+    out.push_str("  <p style=\"font-size: 1rem; color: var(--color-muted); margin: 0.75rem 0 2rem;\">${bi("The page you are looking for does not exist.", "Cette adresse ne correspond à aucune page du site.")}</p>\n")
+    out.push_str("  <a href=\"./\" class=\"btn btn-primary\">${bi("Back to home", "Retour à l’accueil")}</a>\n")
+    out.push_str("</main>\n")
+    page_end(mut out, "")
+}

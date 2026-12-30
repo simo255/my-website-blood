@@ -1,0 +1,169 @@
+namespace site
+
+pub fn esc(s: str) -> str {
+    html.escape_text(s)
+}
+
+pub fn esc_attr(s: str) -> str {
+    html.escape_attr(s)
+}
+
+/// Two language-tagged spans; CSS shows only the active language.
+pub fn loc_html(v: Localized) -> str {
+    "<span class=\"lang-en\" lang=\"en\">${esc(v.en)}</span><span class=\"lang-fr\" lang=\"fr\">${esc(v.fr)}</span>"
+}
+
+pub fn bi(en: str, fr: str) -> str {
+    loc_html(loc(en, fr))
+}
+
+pub struct PageMeta {
+    pub title_en: str
+    pub title_fr: str
+    pub desc: str
+}
+
+pub fn page_meta(topic_en: str, topic_fr: str) -> PageMeta {
+    PageMeta {
+        title_en: "$topic_en — ${SITE_NAME}",
+        title_fr: "$topic_fr — ${SITE_NAME}",
+        desc: SITE_DESCRIPTION.clone(),
+    }
+}
+
+pub const ICON_DOWNLOAD: str = r#"<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 20h14" /></svg>"#
+
+pub const ICON_LINKEDIN: str = r#"<svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 8.5v9.56H3.75V8.5h3.19ZM5.35 3.94a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7ZM20.25 18.06h-3.18v-4.65c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73h-3.18V8.5h3.05v1.3h.04c.43-.8 1.46-1.64 3.01-1.64 3.22 0 3.6 2.12 3.6 4.88v5.02Z"/></svg>"#
+
+pub const ICON_GITHUB: str = r#"<svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.25A9.75 9.75 0 0 0 8.92 21.25c.49.09.67-.21.67-.47v-1.65c-2.72.59-3.29-1.31-3.29-1.31-.44-1.13-1.09-1.43-1.09-1.43-.89-.61.07-.6.07-.6.98.07 1.5 1.01 1.5 1.01.87 1.5 2.29 1.07 2.85.82.09-.64.34-1.07.62-1.32-2.17-.25-4.46-1.09-4.46-4.84 0-1.07.38-1.95 1.01-2.63-.1-.25-.44-1.25.1-2.6 0 0 .82-.26 2.68 1a9.2 9.2 0 0 1 4.88 0c1.86-1.26 2.68-1 2.68-1 .54 1.35.2 2.35.1 2.6.63.68 1.01 1.56 1.01 2.63 0 3.76-2.29 4.59-4.47 4.83.35.3.66.9.66 1.82v2.7c0 .26.18.57.68.47A9.75 9.75 0 0 0 12 2.25Z"/></svg>"#
+
+pub const ICON_MOON: str = r#"<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>"#
+
+pub const ICON_SUN: str = r#"<svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-15.66 6.66-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>"#
+
+pub const ICON_CHEVRON: str = r#"<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>"#
+
+pub const ICON_BACK: str = r#"<svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>"#
+
+pub const ICON_MENU_OPEN: str = "M5 5L19 19M19 5L5 19"
+
+pub const ICON_MENU_CLOSED: str = "M3 6H21M3 12H21M3 18H21"
+
+pub fn head(mut out: std.bytes.Bytes, prefix: str, meta: PageMeta) {
+    out.push_str("<!doctype html>\n")
+    out.push_str("<html lang=\"en\" data-courses=\"closed\">\n<head>\n")
+    out.push_str("  <meta charset=\"utf-8\">\n")
+    out.push_str("  <title>${esc(meta.title_en)}</title>\n")
+    out.push_str("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+    out.push_str("  <meta name=\"description\" content=\"${esc_attr(meta.desc)}\">\n")
+    out.push_str("  <meta name=\"color-scheme\" content=\"light dark\">\n")
+    out.push_str("  <script>\n")
+    out.push_str("    (function () {\n")
+    out.push_str("      try {\n")
+    out.push_str("        var saved = localStorage.getItem('color-scheme');\n")
+    out.push_str("        var meta = document.querySelector('meta[name=\"color-scheme\"]');\n")
+    out.push_str("        if (saved === 'light' || saved === 'dark') {\n")
+    out.push_str("          meta.content = saved;\n")
+    out.push_str("          document.documentElement.dataset.theme = saved;\n")
+    out.push_str("        } else {\n")
+    out.push_str("          document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';\n")
+    out.push_str("        }\n")
+    out.push_str("        var savedLang = localStorage.getItem('mb-site-lang');\n")
+    out.push_str("        if (savedLang === 'en' || savedLang === 'fr') document.documentElement.lang = savedLang;\n")
+    out.push_str("      } catch (e) {}\n")
+    out.push_str("    })();\n")
+    out.push_str("  </script>\n")
+    out.push_str("  <meta name=\"theme-color\" content=\"#ffffff\" media=\"(prefers-color-scheme: light)\">\n")
+    out.push_str("  <meta name=\"theme-color\" content=\"#0f1014\" media=\"(prefers-color-scheme: dark)\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/svg+xml\" href=\"${prefix}favicon.svg\">\n")
+    out.push_str("  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n")
+    out.push_str("  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n")
+    out.push_str("  <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n")
+    out.push_str("  <link rel=\"stylesheet\" href=\"${prefix}web/styles.css\">\n")
+    out.push_str("  <link rel=\"stylesheet\" href=\"${prefix}web/site.css\">\n")
+    out.push_str("</head>\n")
+}
+
+pub fn header(mut out: std.bytes.Bytes, prefix: str, page: str) {
+    let home = if prefix.is_empty() { "./" } else { prefix }
+    let is_blog = page == "blogs" || page == "article"
+    out.push_str("<a href=\"#main\" class=\"sr-only\">${bi("Skip to content", "Aller au contenu")}</a>\n")
+    out.push_str("<header class=\"site-header\" id=\"site-header\">\n")
+    out.push_str("  <div class=\"header-container\">\n")
+    out.push_str("    <a href=\"${home}\" class=\"brand-link\">\n")
+    out.push_str("      <span class=\"brand-badge\" aria-hidden=\"true\">MB</span>\n")
+    out.push_str("      <span class=\"brand-text\">${esc(SITE_NAME)}</span>\n")
+    out.push_str("    </a>\n")
+    out.push_str("    <nav id=\"navigation\" class=\"nav\" aria-label=\"Primary navigation\" data-label-en=\"Primary navigation\" data-label-fr=\"Navigation principale\">\n")
+    out.push_str("      <a href=\"${home}#experience\" class=\"nav-link\" data-section=\"experience\">${bi("Experience", "Expérience")}</a>\n")
+    out.push_str("      <a href=\"${home}#about\" class=\"nav-link\" data-section=\"about\">${bi("About", "À propos")}</a>\n")
+    out.push_str("      <a href=\"${home}#projects\" class=\"nav-link\" data-section=\"projects\">${bi("Projects", "Projets")}</a>\n")
+    if is_blog {
+        out.push_str("      <a href=\"${home}blogs/\" class=\"nav-link active\" aria-current=\"page\">${bi("Writing", "Notes")}</a>\n")
+    } else {
+        out.push_str("      <a href=\"${home}blogs/\" class=\"nav-link\">${bi("Writing", "Notes")}</a>\n")
+    }
+    out.push_str("      <a href=\"mailto:${SITE_EMAIL}\" class=\"btn btn-primary btn-sm nav-mobile-cta\">${bi("Get in touch", "Me contacter")}</a>\n")
+    out.push_str("    </nav>\n")
+    out.push_str("    <div class=\"header-right\">\n")
+    out.push_str("      <button type=\"button\" class=\"theme-toggle\" id=\"theme-toggle\" aria-label=\"Switch to dark theme\" data-light-label-en=\"Switch to light theme\" data-light-label-fr=\"Passer en mode clair\" data-dark-label-en=\"Switch to dark theme\" data-dark-label-fr=\"Passer en mode sombre\" data-light-title-en=\"Light mode\" data-light-title-fr=\"Mode clair\" data-dark-title-en=\"Dark mode\" data-dark-title-fr=\"Mode sombre\">\n")
+    out.push_str("        ${ICON_MOON}\n")
+    out.push_str("        ${ICON_SUN}\n")
+    out.push_str("      </button>\n")
+    out.push_str("      <div class=\"lang-toggle\" role=\"group\" aria-label=\"Language switcher\" data-label-en=\"Language switcher\" data-label-fr=\"Sélecteur de langue\">\n")
+    out.push_str("        <button type=\"button\" class=\"lang-btn active\" id=\"lang-en\" data-lang=\"en\" aria-pressed=\"true\">EN</button>\n")
+    out.push_str("        <button type=\"button\" class=\"lang-btn\" id=\"lang-fr\" data-lang=\"fr\" aria-pressed=\"false\">FR</button>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <button id=\"menu-toggle\" class=\"menu-toggle\" type=\"button\" aria-controls=\"navigation\" aria-expanded=\"false\" aria-label=\"Menu\" data-label-en=\"Menu\" data-label-fr=\"Menu de navigation\">\n")
+    out.push_str("        <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path id=\"menu-icon-path\" d=\"${ICON_MENU_CLOSED}\" /></svg>\n")
+    out.push_str("      </button>\n")
+    out.push_str("      <a href=\"mailto:${SITE_EMAIL}\" class=\"btn btn-primary btn-sm header-cta\">${bi("Get in touch", "Me contacter")}</a>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </div>\n")
+    out.push_str("</header>\n")
+}
+
+pub fn page_start(mut out: std.bytes.Bytes, prefix: str, page: str, meta: PageMeta) {
+    head(mut out, prefix, meta)
+    out.push_str("<body data-page=\"${page}\" data-page-title-en=\"${esc_attr(meta.title_en)}\" data-page-title-fr=\"${esc_attr(meta.title_fr)}\" data-email=\"${SITE_EMAIL}\">\n")
+    header(mut out, prefix, page)
+}
+
+pub fn footer(mut out: std.bytes.Bytes) {
+    out.push_str("<footer id=\"contact\" class=\"site-footer\">\n")
+    out.push_str("  <div class=\"footer-container\">\n")
+    out.push_str("    <div class=\"footer-top\">\n")
+    out.push_str("      <div class=\"footer-lead\">\n")
+    out.push_str("        <h2 class=\"footer-title\">${bi("Let’s connect.", "Entrons en contact.")}</h2>\n")
+    out.push_str("        <p class=\"footer-desc\">${bi("I’m open to roles in software development and technology project management. Email is the best way to reach me.", "Je suis ouvert aux postes en développement logiciel et en gestion de projets technologiques. Le plus simple est de m’écrire par courriel.")}</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"footer-actions\">\n")
+    out.push_str("        <button type=\"button\" class=\"btn btn-primary copy-email\" id=\"copy-email\">\n")
+    out.push_str("          <span class=\"email-label\">${SITE_EMAIL}</span>\n")
+    out.push_str("          <span class=\"copied-label\">✓ <span class=\"lang-en\" lang=\"en\">Copied</span><span class=\"lang-fr\" lang=\"fr\">Copié</span>!</span>\n")
+    out.push_str("        </button>\n")
+    out.push_str("        <a class=\"btn btn-ghost\" href=\"${SITE_PHONE_HREF}\">${SITE_PHONE}</a>\n")
+    out.push_str("        <span class=\"sr-only\" id=\"copy-status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\" data-en=\"Email address copied to clipboard.\" data-fr=\"Adresse courriel copiée dans le presse-papiers.\"></span>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("    <div class=\"footer-bottom\">\n")
+    out.push_str("      <span class=\"footer-meta\">© 2026 ${esc(SITE_FULL_NAME)} · ${esc(SITE_LOCATION)}</span>\n")
+    out.push_str("      <div class=\"footer-links\">\n")
+    out.push_str("        <a href=\"${SITE_GITHUB}\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>\n")
+    out.push_str("        <a href=\"${SITE_LINKEDIN}\" target=\"_blank\" rel=\"noopener noreferrer\">LinkedIn</a>\n")
+    out.push_str("        <a href=\"#top\" data-back-to-top>${bi("Back to top", "Haut de page")} ↑</a>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </div>\n")
+    out.push_str("  </div>\n")
+    out.push_str("</footer>\n")
+}
+
+pub fn page_end(mut out: std.bytes.Bytes, prefix: str) {
+    footer(mut out)
+    out.push_str("<script src=\"${prefix}web/app.js\" defer></script>\n")
+    out.push_str("</body>\n</html>\n")
+}
+
+pub fn svg_external_arrow() -> str {
+    " ↗"
+}
