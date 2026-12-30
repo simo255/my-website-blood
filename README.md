@@ -64,8 +64,57 @@ All links are relative, so `dist/` works at a domain root or under a subpath suc
 - Routes: `/`, `/blogs/`, `/blogs/<slug>/`, and `404.html`.
 - English/French switching persists in `localStorage` under `mb-site-lang`; the whole DOM is bilingual and updates the document language and title.
 - Light/dark theme persists under `color-scheme`, follows the system preference when unset, and supports cross-tab storage updates.
-- Header scroll spy, mobile menu, reveal animations, education course disclosure, experience/organization dialogs, project dialogs, copy-email feedback, and back-to-top all match the Angular behavior.
+- Header scroll spy, mobile menu, education course disclosure, experience/organization dialogs, project dialogs, copy-email feedback, and back-to-top all match the Angular behavior.
 - Markdown posts are rendered at build time, so article pages work without JavaScript.
+
+## Performance comparison
+
+<p align="center">
+  <img src="docs/performance-card.svg" alt="Performance comparison card: under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB." width="100%">
+</p>
+
+Lab comparison of the **production builds** of the original Angular site and this Blood port, served by the same local Python static server. Both versions rendered the full home page with the same visible text length (5,542 characters) and no console errors. Measured on 2026-12-30 with Chrome headless via Playwright on Windows.
+
+### Throttled mobile
+
+Median of 3 cold runs at 390×844, Slow 4G (~1.6 Mbps, 150 ms latency), 4× CPU throttling, external Google Fonts blocked so both builds run under the same local conditions.
+
+| Metric | Angular | Blood |
+|---|---:|---:|
+| First Contentful Paint | 3.12 s | **1.35 s** |
+| Largest Contentful Paint | 3.12 s | **1.35 s** |
+| Load | 3.23 s | **1.61 s** |
+| Total blocking time | 653 ms | **0 ms** |
+| CLS | 0 | 0 |
+| Requests | 17 | **11** |
+| JavaScript requests | 5 | **1** |
+| JavaScript transfer | 388.1 KB | **9.5 KB** |
+| Total transfer | 444.8 KB | **158.8 KB** |
+| DOM nodes | **387** | 1,297 |
+
+Under realistic mobile network and CPU throttling, Blood reaches first paint about **2.3× faster**, loads about **2× faster**, ships **97.5% less JavaScript**, and has no blocking JavaScript.
+
+### Unthrottled localhost
+
+Median of 5 cold runs at 1440×1000, no network or CPU throttling.
+
+| Metric | Angular | Blood |
+|---|---:|---:|
+| First Contentful Paint | **164 ms** | 204 ms |
+| Load | **173 ms** | 262 ms |
+| Total blocking time | 56 ms | **0 ms** |
+| JavaScript decoded | 386.6 KB | **9.3 KB** |
+| CSS decoded | **9.6 KB** | 55.2 KB |
+| Total decoded | 487.4 KB | **165.5 KB** |
+| DOM nodes | **387** | 1,297 |
+
+On unthrottled localhost, Angular paints slightly sooner: its initial HTML/CSS is smaller, and its 388 KB of JavaScript loads instantly from memory. Blood still ships far less JavaScript and avoids long tasks.
+
+### Reading the results
+
+- **Real-world visitors:** the throttled result is the more representative one. Blood's much smaller JavaScript and total payload make first paint and load roughly twice as fast on a constrained connection.
+- **Localhost caveat:** Angular's initial paint is faster when bandwidth is effectively unlimited. Blood's larger initial HTML/CSS and pre-rendered dialog markup cost more parse time locally, and Blood has more DOM nodes because all modals are generated upfront.
+- **Scope:** these are lab measurements; real-device performance varies with hardware, network, browser, fonts, and caching. Compare production builds, not Angular's dev server, for a fair result.
 
 ## Tests
 
