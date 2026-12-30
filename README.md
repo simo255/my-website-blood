@@ -1,6 +1,12 @@
 # my-website-blood
 
-Static portfolio generator for **Mohamed Bennouna**, ported from the Angular 19 site to Blood.
+<p align="center">
+  <img src="docs/performance-card.svg" alt="Performance comparison card: under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB." width="100%">
+</p>
+
+I wanted to try Blood, so I decided to port my website to it.
+
+This repository contains the Blood version of my Angular 19 portfolio, built for **Mohamed Bennouna**.
 
 No Angular, Node.js, npm, or Sass is needed to build this version. Blood owns the site data, front-matter parsing, Markdown rendering, page templates, routing output, and asset copying. A small vanilla JavaScript file handles browser-only interactions.
 
@@ -68,10 +74,6 @@ All links are relative, so `dist/` works at a domain root or under a subpath suc
 - Markdown posts are rendered at build time, so article pages work without JavaScript.
 
 ## Performance comparison
-
-<p align="center">
-  <img src="docs/performance-card.svg" alt="Performance comparison card: under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB." width="100%">
-</p>
 
 Lab comparison of the **production builds** of the original Angular site and this Blood port, served by the same local Python static server. Both versions rendered the full home page with the same visible text length (5,542 characters) and no console errors. Measured on 2026-12-30 with Chrome headless via Playwright on Windows.
 
