@@ -1,12 +1,12 @@
 # my-website-blood
 
 <p align="center">
-  <img src="docs/performance-card-portrait.svg" alt="Performance comparison card: under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB." width="100%">
+  <img src="docs/performance-card-blood.svg" alt="Blood-styled performance comparison card: under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB." width="100%">
 </p>
 
 I wanted to try Blood, so I decided to port my website to it.
 
-This repository contains the Blood version of my Angular 19 portfolio, built for **Mohamed Bennouna**.
+This repository contains the Blood version of my Angular 19 portfolio. I built it myself as a hands-on way to try Blood.
 
 No Angular, Node.js, npm, or Sass is needed to build this version. Blood owns the site data, front-matter parsing, Markdown rendering, page templates, routing output, and asset copying. A small vanilla JavaScript file handles browser-only interactions.
 

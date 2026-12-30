@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1000" viewBox="0 0 760 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Blood vs Angular performance comparison</title>
+  <desc id="desc">Under Slow 4G and 4x CPU throttling, Blood reaches first paint in 1.35 seconds versus 3.12 seconds for Angular, and ships 9.5 KB of JavaScript versus 388 KB.</desc>
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e01e32" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#e01e32" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTop" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4254" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#ff4254" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bloodHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="#e01e32"/>
+      <rect width="1.5" height="5" fill="#0b0909" fill-opacity="0.36"/>
+    </pattern>
+  </defs>
+
+  <rect width="760" height="1000" rx="8" fill="#0b0909"/>
+  <circle cx="740" cy="980" r="340" fill="url(#glow)"/>
+  <circle cx="40" cy="20" r="300" fill="url(#glowTop)"/>
+  <rect x="0.5" y="0.5" width="759" height="999" rx="7.5" fill="none" stroke="#2b2424"/>
+
+  <g font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace">
+    <!-- Official Blood mark: drop + wordmark -->
+    <g fill="#dc1f3a" transform="translate(50.112 46.112) scale(0.176)">
+      <path transform="translate(-272.80 -229.24) scale(0.7706)" d="M494.75 307.36a20 20 0 0 1 34.5 0L648.24 510a158 158 0 1 1-272.48 0Z"/>
+      <path d="M312.9 347.2V0H412.4Q452.4 0 470.6 18.4Q488.9 36.9 488.9 79.3V94.5Q488.9 119 479.6 134.1Q470.3 149.3 451.4 154.1Q476.2 160 484.6 181.8Q493.1 203.6 493.1 234.9Q493.1 268.7 486.4 293.9Q479.7 319.2 462.2 333.2Q444.7 347.2 412.4 347.2ZM384.6 130.8H399.6Q409.9 130.8 412.8 123.3Q415.7 115.8 415.7 105.3V70.4Q415.7 53.7 400.1 53.7H384.6ZM391.9 286Q420.5 286 420.5 260.4V217Q420.5 202.2 415.8 193.6Q411.1 185 398.2 185H384.6V285.6Q389.2 286 391.9 286ZM517.2 347.2V0H590.6V288H666.1V347.2ZM774.5 350.3Q730.5 350.3 707.3 325.2Q684 300 684 252.5V87.6Q684 43 707.1 19.9Q730.1 -3.2 774.5 -3.2Q819 -3.2 842 19.9Q865 43 865 87.6V252.5Q865 300 841.8 325.2Q818.5 350.3 774.5 350.3ZM775.2 286.4Q791.8 286.4 791.8 255.9V86.4Q791.8 60.8 775.6 60.8Q757.2 60.8 757.2 87V256.3Q757.2 272.4 761.4 279.4Q765.6 286.4 775.2 286.4ZM982.2 350.3Q938.2 350.3 915 325.2Q891.7 300 891.7 252.5V87.6Q891.7 43 914.8 19.9Q937.8 -3.2 982.2 -3.2Q1026.6 -3.2 1049.7 19.9Q1072.7 43 1072.7 87.6V252.5Q1072.7 300 1049.5 325.2Q1026.2 350.3 982.2 350.3ZM982.8 286.4Q999.5 286.4 999.5 255.9V86.4Q999.5 60.8 983.3 60.8Q964.9 60.8 964.9 87V256.3Q964.9 272.4 969.1 279.4Q973.2 286.4 982.8 286.4ZM1102.3 347.2V0H1203.2Q1242.8 0 1262.9 20.8Q1282.9 41.6 1282.9 81.7V244.2Q1282.9 293.5 1264.6 320.4Q1246.4 347.2 1200.7 347.2ZM1176.1 285.8H1188.8Q1209.1 285.8 1209.1 267.3V88.2Q1209.1 70.8 1204.2 65.8Q1199.3 60.8 1184.3 60.8H1176.1Z"/>
+    </g>
+    <text x="712" y="84" text-anchor="end" font-size="16" fill="#9c938d">vs angular 19</text>
+
+    <text x="48" y="148" font-size="20" fill="#f3efe6">I ported my portfolio to Blood.</text>
+    <text x="48" y="176" font-size="14" fill="#9c938d">slow 4G · 4× CPU · median of 3 cold runs · 390×844</text>
+
+    <!-- Angular summary -->
+    <rect x="48" y="204" width="664" height="138" rx="6" fill="#131010" stroke="#2b2424"/>
+    <text x="72" y="238" font-size="14" font-weight="600" letter-spacing="1.4" fill="#9c938d">ANGULAR 19</text>
+    <text x="72" y="298" font-size="60" font-weight="700" letter-spacing="-2" fill="#f3efe6">3.12 s</text>
+    <text x="410" y="264" font-size="16" fill="#9c938d">first paint</text>
+    <text x="410" y="292" font-size="15" fill="#9c938d">653 ms blocking js</text>
+
+    <!-- Blood summary -->
+    <rect x="48" y="358" width="664" height="138" rx="6" fill="#131010" stroke="#2b2424"/>
+    <rect x="48" y="358" width="4" height="138" rx="2" fill="#e01e32"/>
+    <text x="72" y="392" font-size="14" font-weight="600" letter-spacing="1.4" fill="#ff4254">BLOOD</text>
+    <rect x="72" y="410" width="236" height="66" rx="4" fill="#e01e32"/>
+    <text x="86" y="458" font-size="52" font-weight="700" letter-spacing="-2" fill="#0b0909">1.35 s</text>
+    <text x="410" y="432" font-size="16" fill="#f3efe6">first paint</text>
+    <text x="410" y="460" font-size="15" fill="#9c938d">0 ms blocking js</text>
+    <text x="712" y="392" text-anchor="end" font-size="19" font-weight="700" fill="#ff4254">2.3× faster</text>
+
+    <!-- Section heading + legend -->
+    <text x="48" y="544" font-size="14" font-weight="600" letter-spacing="1.5" fill="#f3efe6">LOWER IS BETTER</text>
+    <rect x="48" y="554" width="70" height="2" fill="#e01e32"/>
+    <rect x="544" y="535" width="8" height="8" fill="#e01e32"/>
+    <text x="558" y="544" font-size="14" fill="#9c938d">Blood</text>
+    <rect x="632" y="535" width="8" height="8" fill="#4a4242"/>
+    <text x="646" y="544" font-size="14" fill="#9c938d">Angular</text>
+
+    <!-- Load -->
+    <text x="48" y="592" font-size="21" font-weight="500" fill="#f3efe6">load</text>
+    <rect x="48" y="606" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="607" width="478" height="14" rx="2" fill="#4a4242"/>
+    <text x="712" y="621" text-anchor="end" font-size="19" font-weight="600" fill="#9c938d">3.23 s</text>
+    <rect x="48" y="632" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="633" width="238" height="14" rx="2" fill="url(#bloodHatch)"/>
+    <text x="712" y="647" text-anchor="end" font-size="19" font-weight="600" fill="#ff4254">1.61 s</text>
+
+    <!-- JavaScript -->
+    <text x="48" y="694" font-size="21" font-weight="500" fill="#f3efe6">javascript</text>
+    <rect x="48" y="708" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="709" width="478" height="14" rx="2" fill="#4a4242"/>
+    <text x="712" y="723" text-anchor="end" font-size="19" font-weight="600" fill="#9c938d">388 KB</text>
+    <rect x="48" y="734" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="735" width="12" height="14" rx="2" fill="url(#bloodHatch)"/>
+    <text x="712" y="749" text-anchor="end" font-size="19" font-weight="600" fill="#ff4254">9.5 KB</text>
+
+    <!-- Blocking JS -->
+    <text x="48" y="796" font-size="21" font-weight="500" fill="#f3efe6">blocking js</text>
+    <rect x="48" y="810" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="811" width="478" height="14" rx="2" fill="#4a4242"/>
+    <text x="712" y="825" text-anchor="end" font-size="19" font-weight="600" fill="#9c938d">653 ms</text>
+    <rect x="48" y="836" width="480" height="16" rx="3" fill="#131010" stroke="#2b2424"/>
+    <rect x="49" y="837" width="8" height="14" rx="2" fill="#e01e32"/>
+    <text x="712" y="851" text-anchor="end" font-size="19" font-weight="600" fill="#ff4254">0 ms</text>
+
+    <line x1="48" y1="892" x2="712" y2="892" stroke="#2b2424"/>
+    <text x="48" y="926" font-size="13.5" fill="#9c938d">slow 4g (~1.6 mbps, 150 ms) · 4× cpu · external fonts blocked</text>
+    <text x="712" y="926" text-anchor="end" font-size="13.5" fill="#9c938d">median of 3 cold runs</text>
+    <text x="48" y="954" font-size="13.5" fill="#9c938d">localhost caveat: angular paints ~40 ms sooner.</text>
+    <text x="712" y="954" text-anchor="end" font-size="13.5" fill="#9c938d">measured 2026-12-30</text>
+  </g>
+</svg>
